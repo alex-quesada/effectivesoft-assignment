@@ -1,57 +1,46 @@
 <!doctype html>
 <html lang="en">
-  <head>
+
+<head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Effective Soft</title>
-  </head>
-  <body>
+</head>
+
+<body>
     <main id="app"></main>
 
     <template id="signin-template">
-      <section class="card" aria-labelledby="signin-title">
-        <h1 id="signin-title">Welcome</h1>
-        <p class="signin-subtitle">Please sign in</p>
+        <section class="card" aria-labelledby="signin-title">
+            <h1 id="signin-title">Welcome</h1>
+            <p class="signin-subtitle">Please sign in</p>
 
-        <form id="signin-form" novalidate>
-          <div class="field">
-            <label for="email">Email</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              placeholder="email@domain.com"
-              required
-              data-sing_in_email
-              inputmode="email"
-            />
-            <div class="error" id="email-error" role="alert" aria-live="polite"></div>
-          </div>
+            <form id="signin-form" novalidate>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" autocomplete="email" placeholder="email@domain.com"
+                        required data-sing_in_email inputmode="email" />
+                    <div class="error" id="email-error" role="alert" aria-live="polite"></div>
+                </div>
 
-          <div class="field">
-            <label for="password">Password</label>
-            <div class="password">
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autocomplete="current-password"
-                placeholder="Enter password"
-                required
-                minlength="8"
-                data-sign_in_password
-              />
-            </div>
-            <div class="error" id="password-error" role="alert" aria-live="polite"></div>
-          </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="password">
+                        <input id="password" name="password" type="password" autocomplete="current-password"
+                            placeholder="Enter password" required minlength="8" data-sign_in_password />
+                        <button type="button" class="ghost" id="toggle-password"
+                            aria-label="Show password">Show</button>
+                    </div>
+                    <div class="error" id="password-error" role="alert" aria-live="polite"></div>
+                </div>
 
-          <button id="submit-btn" class="primary" type="submit">Sign in</button>
-          <div class="form-status" id="form-status" aria-live="polite"></div>
-        </form>
-      </section>
+                <button id="submit-btn" class="primary" type="submit">Sign in</button>
+                <div class="form-status" id="form-status" aria-live="polite"></div>
+            </form>
+        </section>
     </template>
 
     <script type="module" src="/src/main.ts"></script>
-  </body>
+</body>
+
 </html>
