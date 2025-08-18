@@ -1,5 +1,7 @@
 import './styles.scss';
 
+type User = { email: string };
+
 const app = document.getElementById('app') as HTMLElement;
 
 const render = () => {
@@ -7,14 +9,95 @@ const render = () => {
 };
 
 const cloneTemplate = (id: string): DocumentFragment => {
-  const tpl = document.getElementById(id) as HTMLTemplateElement | null;
-  if (!tpl) throw new Error(`Template ${id} not found`);
-  return tpl.content.cloneNode(true) as DocumentFragment;
+    const tpl = document.getElementById(id) as HTMLTemplateElement | null;
+    if (!tpl) throw new Error(`Template ${id} not found`);
+    return tpl.content.cloneNode(true) as DocumentFragment;
 };
 
+function delay(ms: number) {
+    return new Promise<void>(res => setTimeout(res, ms));
+}
+
+const realFetch = window.fetch.bind(window);
+window.fetch = async (url: RequestInfo | URL, options: RequestInit = {}) => {
+    const u = typeof url === 'string' ? url : url.toString();
+    if (u.endsWith('/api/login')) {
+        return mockLogin(options);
+    }
+    return realFetch(url, options);
+};
+
+async function mockLogin(options: RequestInit): Promise<Response> {
+    await delay(700);
+    const validEmailValueTest = "alex.quesada0790@gmail.com"
+    const validPasswordValueTest = "sTrongPassword2@"
+    try {
+        const raw = (options && 'body' in options) ? (options.body as string) : '{}';
+        const body = raw ? JSON.parse(raw) : {};
+        const { email, password } = body as { email?: string; password?: string };
+
+        const isEmailValid = !!email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.toLowerCase() === validEmailValueTest;
+        const isPasswordValid = typeof password === 'string' && password.length >= 8 && password === validPasswordValueTest;
+
+        if (isEmailValid && isPasswordValid) {
+            return new Response(JSON.stringify({ user: { email } }), {  
+                status: 200,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        return new Response(JSON.stringify({ message: 'Invalid credentials' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    } catch {
+        return new Response(JSON.stringify({ message: 'Bad request' }), {
+            status: 400,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+}
+
 const renderSignIn = () => {
-  app.innerHTML = '';
-  app.appendChild(cloneTemplate('signin-template'));
+    app.innerHTML = '';
+    app.appendChild(cloneTemplate('signin-template'));
+
+    const form = document.getElementById('signin-form') as HTMLFormElement;
+    const emailInput = document.getElementById('email') as HTMLInputElement;
+    const passwordInput = document.getElementById('password') as HTMLInputElement;
+    const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing in...';
+
+        try {
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: emailInput.value.trim(),
+                    password: passwordInput.value
+                })
+            });
+
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                console.log(err)
+                throw new Error((err as { message?: string }).message || 'Sign-in failed');
+            }
+
+            const data = await res.json() as { token: string; user: User };
+            console.log("Valid login", "User data:", data)
+        } catch (err) {
+            console.log(err.message || "Something went wrong!!")
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Sign in';
+        }
+    });
+
 
 }
 
