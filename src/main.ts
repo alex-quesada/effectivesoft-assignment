@@ -1,11 +1,23 @@
 import './styles.scss';
 
 type User = { email: string };
+type State = {
+    user: User | null;
+    token: string | null;
+};
 
 const app = document.getElementById('app') as HTMLElement;
+const state: State = {
+    user: null,
+    token: null
+};
 
 const render = () => {
-    renderSignIn();
+    if (state.user && state.token) {
+        renderHome();
+    } else {
+        renderSignIn();
+    }
 };
 
 const cloneTemplate = (id: string): DocumentFragment => {
@@ -40,7 +52,8 @@ async function mockLogin(options: RequestInit): Promise<Response> {
         const isPasswordValid = typeof password === 'string' && password.length >= 8 && password === validPasswordValueTest;
 
         if (isEmailValid && isPasswordValid) {
-            return new Response(JSON.stringify({ user: { email } }), {
+            const token = 'demo.' + btoa(email!).replace(/=+$/, '') + '.token';
+            return new Response(JSON.stringify({ token, user: { email } }), {
                 status: 200,
                 headers: { 'Content-Type': 'application/json' }
             });
@@ -125,7 +138,9 @@ const renderSignIn = () => {
             }
 
             const data = await res.json() as { token: string; user: User };
-            console.log("Valid login", "User data:", data)
+            state.user = data.user;
+            state.token = data.token;
+            render();
         } catch (err) {
             console.log(err.message || "Something went wrong!!")
         } finally {
@@ -133,8 +148,21 @@ const renderSignIn = () => {
             submitBtn.textContent = 'Sign in';
         }
     });
+}
 
 
+function renderHome() {
+    app.innerHTML = '';
+    app.appendChild(cloneTemplate('home-template'));
+    const text = document.getElementById('welcome-text') as HTMLParagraphElement;
+    text.textContent = `Welcome, ${state.user?.email}. Your session is active.`;
+
+    const btn = document.getElementById('signout-btn') as HTMLButtonElement;
+    btn.addEventListener('click', () => {
+        state.user = null;
+        state.token = null;
+        render();
+    });
 }
 
 render();
