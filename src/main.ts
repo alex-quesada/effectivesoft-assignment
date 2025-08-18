@@ -40,7 +40,7 @@ async function mockLogin(options: RequestInit): Promise<Response> {
         const isPasswordValid = typeof password === 'string' && password.length >= 8 && password === validPasswordValueTest;
 
         if (isEmailValid && isPasswordValid) {
-            return new Response(JSON.stringify({ user: { email } }), {  
+            return new Response(JSON.stringify({ user: { email } }), {
                 status: 200,
                 headers: { 'Content-Type': 'application/json' }
             });
@@ -66,6 +66,25 @@ const renderSignIn = () => {
     const emailInput = document.getElementById('email') as HTMLInputElement;
     const passwordInput = document.getElementById('password') as HTMLInputElement;
     const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+    const emailError = document.getElementById('email-error') as HTMLDivElement;
+    const passwordError = document.getElementById('password-error') as HTMLDivElement;
+
+    function validateEmail(): boolean {
+        const value = emailInput.value.trim();
+        const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        emailError.textContent = ok ? '' : 'Enter a valid email address.';
+        return ok;
+    }
+
+    function validatePassword(): boolean {
+        const value = passwordInput.value;
+        const ok = value.length >= 8;
+        passwordError.textContent = ok ? '' : 'Password must be at least 8 characters.';
+        return ok;
+    }
+
+    emailInput.addEventListener('input', validateEmail);
+    passwordInput.addEventListener('input', validatePassword);
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
