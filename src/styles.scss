@@ -92,6 +92,7 @@ body {
         display: grid;
         grid-template-columns: 1fr auto;
         align-items: center;
+        gap: 8px;
     }
 
     button {
@@ -119,6 +120,19 @@ body {
                 opacity: 0.6;
                 cursor: not-allowed;
             }
+        }
+
+        &.secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        &.ghost {
+            background: transparent;
+            color: var(--muted);
+            border: 1px dashed var(--border);
+            padding: 10px 12px;
         }
     }
 
