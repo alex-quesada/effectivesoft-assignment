@@ -128,4 +128,11 @@ body {
         color: var(--error);
         font-size: 12px;
     }
+
+    .form-status {
+        min-height: 18px;
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--muted);
+    }
 }
