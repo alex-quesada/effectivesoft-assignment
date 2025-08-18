@@ -69,6 +69,14 @@ const renderSignIn = () => {
     const emailError = document.getElementById('email-error') as HTMLDivElement;
     const passwordError = document.getElementById('password-error') as HTMLDivElement;
     const formStatus = document.getElementById('form-status') as HTMLDivElement;
+    const togglePasswordBtn = document.getElementById('toggle-password') as HTMLButtonElement;
+
+    togglePasswordBtn.addEventListener('click', () => {
+        const isHidden = passwordInput.type === 'password';
+        passwordInput.type = isHidden ? 'text' : 'password';
+        togglePasswordBtn.textContent = isHidden ? 'Hide' : 'Show';
+        togglePasswordBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    });
 
     function validateEmail(): boolean {
         const value = emailInput.value.trim();
