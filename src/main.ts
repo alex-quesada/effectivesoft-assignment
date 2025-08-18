@@ -68,6 +68,7 @@ const renderSignIn = () => {
     const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
     const emailError = document.getElementById('email-error') as HTMLDivElement;
     const passwordError = document.getElementById('password-error') as HTMLDivElement;
+    const formStatus = document.getElementById('form-status') as HTMLDivElement;
 
     function validateEmail(): boolean {
         const value = emailInput.value.trim();
@@ -88,6 +89,14 @@ const renderSignIn = () => {
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
+
+        const validEmail = validateEmail()
+        const validPassword = validatePassword()
+        if (!(validEmail && validPassword)) {
+            formStatus.textContent = 'Please fix the errors above.';
+            return;
+        }
+
         submitBtn.disabled = true;
         submitBtn.textContent = 'Signing in...';
 
